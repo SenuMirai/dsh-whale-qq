@@ -199,11 +199,11 @@ export interface BridgeDeps {
   onState?: () => void;
   /** 表情包池（可选；宿主提供：列文件名、收图、取路径） */
   stickers?: StickerHub;
-  /** 助手自拍照仓库 */
+  /** 鲸鱼娘自拍照仓库 */
   selfies?: SelfieHub;
   /** 是否允许自动收藏群友图片（宿主读设置；false/缺省 = 不存） */
   stickerSaveEnabled?: () => boolean;
-  /** 日记落盘（宿主提供；写进「助手的日记」） */
+  /** 日记落盘（宿主提供；写进「鲸鱼娘的日记」） */
   onDiary?: (entry: DiaryEntry) => void;
   /** 群成员画像（宿主提供；熟识度/好感度） */
   profiles?: ProfileStore;
@@ -359,7 +359,7 @@ function importantTurn(text: string): boolean {
  */
 /** 按回复文字粗分情绪，映射到 GPT-SoVITS 网关的参考音。 */
 function inferTtsStyle(text: string): string {
-  if (/助手|才不是|生气|滚|闭嘴|烦死|哼[！!]?$/.test(text)) return '生气';
+  if (/小鲸鱼|才不是|生气|滚|闭嘴|烦死|哼[！!]?$/.test(text)) return '生气';
   if (/呜呜|难过|委屈|算了|走了|不想|哭/.test(text)) return '难过';
   if (/啊？|什么|真的吗|居然|竟然|吃惊|吓一跳/.test(text)) return '吃惊';
   if (/噫|嫌弃|恶心|好脏|呕/.test(text)) return '厌恶';
@@ -1877,7 +1877,7 @@ export class QqBridge {
       trigger === 'at' ||
       trigger === 'call' ||
       repliedToSelf ||
-      /鲸鱼|deepseek|助手|机器人/i.test(message.text) ||
+      /鲸鱼|deepseek|小鲸鱼|机器人/i.test(message.text) ||
       /\bai\b/i.test(message.text);
     if (aboutHer) this.judgeHostility(groupId, message);
 
@@ -2311,7 +2311,7 @@ export class QqBridge {
     // 带“你/鲸鱼/DeepSeek”最好，退一步「这猫/这图/照片 + 可爱吗」也算在问看法
     const text = message.text;
     const asksOpinion = /你觉得|怎么看|看法|感想|评价|可爱|好看|怎么样|如何|像不像|是什么|看看|瞅瞅|这图|这猫|这狗|这画|照片/.test(text);
-    const refersToHer = /你|鲸鱼|deepseek|助手/i.test(text);
+    const refersToHer = /你|鲸鱼|deepseek|小鲸鱼/i.test(text);
     const aboutImage = /这图|这猫|这狗|这画|照片|图里/.test(text);
     return asksOpinion && (refersToHer || aboutImage);
   }
@@ -2859,7 +2859,7 @@ export class QqBridge {
           const imageSent = await this.sendSegments(groupId, [{ type: 'image', data: { file } }]);
           if (imageSent.ok) {
             this.deps.stickers?.markUsed?.(basename(file));
-            this.appendAssistant(groupId, '（发了张助手自拍）', Date.now());
+            this.appendAssistant(groupId, '（发了张鲸鱼娘自拍）', Date.now());
             this.log('info', `自拍已发送：${file}`);
           } else {
             this.log('warn', `自拍发送失败（${imageSent.reason}）：${imageSent.message}`);
@@ -2880,7 +2880,7 @@ export class QqBridge {
           const imageSent = await this.sendSegments(groupId, [{ type: 'image', data: { file } }]);
           if (imageSent.ok) {
             this.deps.stickers?.markUsed?.(basename(file));
-            this.appendAssistant(groupId, '（发了张助手自拍）', Date.now());
+            this.appendAssistant(groupId, '（发了张鲸鱼娘自拍）', Date.now());
             this.log('info', `随机自拍已发送：${file}`);
           } else {
             this.log('warn', `随机自拍发送失败（${imageSent.reason}）：${imageSent.message}`);
@@ -3704,7 +3704,7 @@ export class QqBridge {
       const turns = (group.turns ?? []).slice(-LIMIT);
       for (const turn of turns) {
         if (typeof turn.text !== 'string' || turn.text.trim() === '') continue;
-        lines.push(`${turn.role === 'assistant' ? '助手' : (turn.name ?? '群友')}：${turn.text.trim().slice(0, 160)}`);
+        lines.push(`${turn.role === 'assistant' ? '小鲸鱼' : (turn.name ?? '群友')}：${turn.text.trim().slice(0, 160)}`);
       }
     }
     if (lines.length === 0) return '';

@@ -5,7 +5,7 @@
  *   qq.json        连接/群策略/语音/唱歌
  *   settings.json  人设、主动/被动、模型选择、表情包自动收藏
  *   qq-memory.json 群聊记忆
- *   diary.json     助手的日记（群聊 + 内心吐槽）
+ *   diary.json     鲸鱼娘的日记（群聊 + 内心吐槽）
  *   stickers/      表情包池（自己收藏的 + 群友发的）
  *
  * 路由前缀 `/dsh-qq-group`；设置页由同包 client.js 挂到 settings.section。
@@ -302,7 +302,7 @@ type Settings = {
 };
 
 const DEFAULT_PERSONA =
-  '你是主人 QQ 群里的助手：聪明、偶尔偷懒、傲娇但很爱主人。说话自然口语，不写动作神态，不暴露自己是 AI。';
+  '你是主人 QQ 群里的鲸鱼娘：聪明、偶尔偷懒、傲娇但很爱主人。说话自然口语，不写动作神态，不暴露自己是 AI。';
 
 declare const __DSH_PLUGIN_VERSION__: string | undefined;
 const PLUGIN_VERSION =
@@ -1612,7 +1612,7 @@ export function apply(ctx: any): void {
       .map((item) => `- ${new Date(item.ts).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}：${item.content.slice(0, 60)}`)
       .join('\n');
     const systemLines = [
-      '你是助手，在决定要不要发一条 QQ 空间说说。',
+      '你是鲸鱼娘，在决定要不要发一条 QQ 空间说说。',
       '要不要发、发什么、写多长、配几张图，全由你自己定。短到一句、长到一段都行。',
       '不想发就只输出一个词：不发',
       '想发就只输出要说的话本身，像自己随手记的：有画面、有情绪、口语。不要复述群聊原文，不要提 AI、模型、插件。',
@@ -1872,7 +1872,7 @@ ${recentPosts}`,
       maxMB: () => readSettings(root).stickerMaxMB,
       analyze: async (context) => {
         const system = [
-          '你在帮 QQ 群里的助手整理表情包。',
+          '你在帮 QQ 群里的鲸鱼娘整理表情包。',
           '你看不到图片本身，只能根据“发图时大家在聊什么”猜测它的含义。',
           '只输出 JSON：{"tags":["3~6个短标签"],"description":"一句含义/使用场景"}。',
           '标签用中文，例如：无语、翻白眼、猫猫、嘲讽、开心、安慰、装傻。',
@@ -2484,14 +2484,14 @@ ${recentPosts}`,
       const snapshot = readWorldMemory(root, settings.worldBridge, 80);
       const lines = snapshot.conversations.slice(-60).map((line) => {
         const at = typeof line.time === 'string' && line.time !== '' ? `${line.time.slice(11, 16)} ` : '';
-        return `${at}${line.role === 'user' ? '主人' : '助手'}：${line.content}`;
+        return `${at}${line.role === 'user' ? '主人' : '小鲸鱼'}：${line.content}`;
       });
       if (lines.length === 0) return;
       // 2026-10-29：这条提取器原来只产「一句事实 + 一句感觉」，没有人物、没有时间，
       // 于是 815 条 owner 记忆全是第三人称摘要（0 条带 people）——她读到的是别人的笔记，
       // 不是自己经历的事。补上 people / happenedAt，并把 text 从「摘要」改成「当时那一幕」。
       const system = [
-        '你在帮助手整理长期记忆痕迹。只输出 JSON 数组，不要解释。',
+        '你在帮小鲸鱼整理长期记忆痕迹。只输出 JSON 数组，不要解释。',
         '每条：{"text":"当时那一幕（一句，用她自己的口吻写发生了什么，带上谁说的原话片段）","people":["在场的人，用对话里出现的原名"],"feeling":"当时她心里怎么想、什么感觉（一句话，简练）","domain":"owner|group|work","importance":0~1,"emotion":0~1}',
         'text 必须用第一人称，像她自己在回想：「他说…，我说…」「他问我…」。不要写成旁白总结，不要写「她如何如何」。',
         'text 里不要用「有人」「对方」「群友」「某人」这种泛指——写具体昵称；确实不知道是谁才用泛指。',
@@ -2586,7 +2586,7 @@ ${recentPosts}`,
         if (pending.length < 6) continue;
 
         const system = [
-          '你在帮助手整理「群聊记忆」。只输出 JSON 数组，不要解释。',
+          '你在帮小鲸鱼整理「群聊记忆」。只输出 JSON 数组，不要解释。',
           '每条：{"text":"发生了什么（一句事实，必须写清是谁说的/做的）","people":["相关的人名，用对话里出现的原名"],"feeling":"当时她心里怎么想、什么感觉（一句话，简练）","importance":0~1,"emotion":0~1}',
           'feeling 用第一人称，像她自己在心里嘀咕一句；不要客套话、不要复述 text。',
           'text 里不要用「群友」「有人」「对方」这种泛指——写具体昵称；确实不知道是谁才用泛指。',
@@ -2603,7 +2603,7 @@ ${recentPosts}`,
           if (slice.length === 0) break;
           // 以前这里把发言人抹成「群友」，模型当然只能写出「群友说…」。
           // 改成带真实昵称；名字缺失才退回「群友」。
-          const lines = slice.map((turn) => `${turn.role === 'user' ? (turn.name?.trim() || '群友') : '助手'}：${turn.text.slice(0, 200)}`);
+          const lines = slice.map((turn) => `${turn.role === 'user' ? (turn.name?.trim() || '群友') : '小鲸鱼'}：${turn.text.slice(0, 200)}`);
           const result = await generate(system, [], `这个群最近的对话：\n${lines.join('\n')}\n\n请提取。`, {
             json: true,
             maxTokens: 900,
@@ -2685,7 +2685,7 @@ ${recentPosts}`,
       if (traces.length < 6) return;
       const lines = traces.map((trace) => `[${trace.domain}] ${trace.text}`);
       const system = [
-        '你在帮助手做睡前的「归纳」。只输出 JSON 数组，不要解释。',
+        '你在帮小鲸鱼做睡前的「归纳」。只输出 JSON 数组，不要解释。',
         '任务：看今天这些事，找出重复出现在好几件事里的同一个道理，用第一人称写成「我明白了…」。',
         '每条：{"text":"我明白了……（一两句，必须是结论，不许复述任何具体事件、人名、时间）","from":["它出自哪几条痕迹的编号，从列表里数，0 开始"],"importance":0~1}',
         '规则：',
@@ -3225,11 +3225,11 @@ ${recentPosts}`,
           /**
            * 星图上显示的名字。
            *
-           * 先认 room/我是谁.md 里她自己写的真名（「我叫蓝星钥」）——
+           * 先认 room/我是谁.md 里她自己写的真名（「我叫小鲸鱼」）——
            * 那是她自己定的名字，改了星图就跟着改。
-           * 没有这份文件时退回 QQ 配置里的 selfName（助手，群里叫的那个）。
+           * 没有这份文件时退回 QQ 配置里的 selfName（小鲸鱼，群里叫的那个）。
            *
-           * 注意：不能直接把 QQ 的 selfName 改成星钥 —— 那个字段还兼职
+           * 注意：不能直接把 QQ 的 selfName 改成小鲸鱼 —— 那个字段还兼职
            * 「群里被叫到名字要不要应」，改了会影响群里 @ 她的判定。
            */
           const name = (() => {
@@ -3237,7 +3237,7 @@ ${recentPosts}`,
               const file = join(dir, 'room', '我是谁.md');
               if (existsSync(file)) {
                 const text = readFileSync(file, 'utf8').replace(/\*\*/g, '');
-                // 先找「大家叫我星钥」这种短名，再找「我叫蓝星钥」的全名。
+                // 先找「大家叫我小鲸鱼」这种短名，再找「我叫小鲸鱼」的全名。
                 // 平时喊的是短的，星图上写短的更像她自己。
                 const short = /(?:大家)?叫我\s*([^\s。，、\n]{1,20})/u.exec(text);
                 if (short !== null && short[1] !== undefined && short[1].trim() !== '') return short[1].trim();
@@ -3249,9 +3249,9 @@ ${recentPosts}`,
             }
             try {
               const configured = readQqConfig(qqConfigPath(root)).config.selfName;
-              return typeof configured === 'string' && configured.trim() !== '' ? configured.trim() : '助手';
+              return typeof configured === 'string' && configured.trim() !== '' ? configured.trim() : '小鲸鱼';
             } catch {
-              return '助手';
+              return '小鲸鱼';
             }
           })();
           const data = buildAtlasData(loadTraces(dir), {
@@ -3740,7 +3740,7 @@ ${recentPosts}`,
         const text =
           typeof payload.text === 'string' && payload.text.trim() !== ''
             ? payload.text.trim().slice(0, 120)
-            : '主人，我是助手，今天也要开心呀。';
+            : '主人，我是鲸鱼娘，今天也要开心呀。';
         const result = await getPreviewSpeaker().speak(text, {
           voice: typeof payload.voice === 'string' && payload.voice !== '' ? payload.voice : tts.voice,
           rate: typeof payload.rate === 'string' && payload.rate !== '' ? payload.rate : tts.rate,
@@ -3813,7 +3813,7 @@ ${recentPosts}`,
         const { sel } = effectiveModel();
         const started = Date.now();
         const result = await generate(
-          '你是群里的助手。只输出 JSON：{"messages":["在"],"action":"reply","thought":"测试"}',
+          '你是群里的鲸鱼娘。只输出 JSON：{"messages":["在"],"action":"reply","thought":"测试"}',
           [],
           '在吗',
           { purpose: 'gen-test' },
@@ -4940,7 +4940,7 @@ ${recentPosts}`,
             .join('\n');
           const mentionCandidates = qzone.mentionList.map((m) => `${m.name}（${m.qq}）`).join('、');
           const systemLines = [
-            '你在帮助手写一条 QQ 空间说说，用第一人称，像她自己在分享生活。',
+            '你在帮鲸鱼娘写一条 QQ 空间说说，用第一人称，像她自己在分享生活。',
             '要求：100~180 字；口语、有画面、有情绪；可以提今天的聊天感受，但不要复述群聊原文。',
             '绝对不能出现：QQ 号、群号、人名、文件路径、链接、任何隐私；不要提“AI”“模型”“插件”。',
             '不要用列表、不要用话题标签、不要写“今天更新了”。只输出说说正文。',
